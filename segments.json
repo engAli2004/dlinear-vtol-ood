@@ -1,0 +1,30 @@
+[
+  {
+    "segment": "f02",
+    "start": 0,
+    "end": 4187,
+    "rows": 4187,
+    "split": "train"
+  },
+  {
+    "segment": "f04",
+    "start": 4187,
+    "end": 8567,
+    "rows": 4380,
+    "split": "train"
+  },
+  {
+    "segment": "f05a",
+    "start": 8567,
+    "end": 13080,
+    "rows": 4513,
+    "split": "test"
+  },
+  {
+    "segment": "f05b",
+    "start": 13080,
+    "end": 16544,
+    "rows": 3464,
+    "split": "test"
+  }
+]
