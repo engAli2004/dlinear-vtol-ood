@@ -18,8 +18,10 @@ Test MSE at pred_len = 96, as lookback grows:
 | Linear            | 3.1700 | 3.6170 | 4.1890 | +32.1%  |
 | DLinear           | 3.1681 | 3.5624 | 4.1784 | +31.9%  |
 | NLinear           | 3.1225 | 3.5691 | 4.1898 | +34.2%  |
-| PatchTST          | 3.0510 | 3.4555 | —      | +13.2%  |
+| PatchTST          | 3.0510 | 3.4555 | —      | +13.3%* |
 | Naive persistence | 2.9915 | 3.0366 | 3.0649 | +2.5%   |
+
+Change = sl=96 → sl=336. \*PatchTST: sl=96 → sl=192 (no sl=336 run). Single run per setting (`--itr 1`), so differences of a few hundredths, such as Linear 3.1700 vs DLinear 3.1681, are within run-to-run noise.
 
 Three findings that differ from the paper:
 
@@ -30,9 +32,13 @@ Three findings that differ from the paper:
 2. **A zero-parameter baseline wins at short horizons.** Persistence beats
    DLinear at 1.9 s. Learned models only overtake it past roughly 3 s, and
    at lookback 336 they never do.
-3. **Normalization, not linearity, predicts robustness.** Persistence,
-   PatchTST (RevIN) and NLinear cluster at 2.99-3.12. DLinear, Autoformer
-   and Informer land at 3.56-13.18. PatchTST is a transformer.
+3. **Normalization may matter more than linearity (hypothesis).** At
+   sl=96, persistence (2.99), PatchTST with RevIN (3.05) and NLinear (3.12)
+   score best, and PatchTST, a transformer, degrades least with longer
+   lookback (+13% from 96 to 192). NLinear, which also normalizes, does
+   not keep its edge at sl=336 (4.19, same as DLinear), and Autoformer and
+   Informer score well above all of these (best Autoformer run: 5.71). With
+   one run per setting this is a lead to test, not a result.
 
 Also: Autoformer scored 326.61 at lr=5e-4 and 5.7112 at lr=1e-4. The first
 run had diverged. Single-learning-rate comparisons can overstate the
@@ -111,7 +117,11 @@ standardized space, so their MSE is directly comparable.
 
 - Test data comes from one flight, so this characterizes a single
   out-of-domain regime rather than a distribution of them.
-- Transformers received a two-point learning-rate sweep and no further tuning.
+- Transformers received a two-point learning-rate sweep and no further tuning; the linear models used one learning rate (0.005).
+- One run per configuration (`--itr 1`), no seeds or confidence intervals.
 - Timestamps are synthetic, so no model receives temporal encodings.
 - Lookback 720 is infeasible: it leaves zero validation windows.
 - The validation split falls in the landing phase of each training flight.
+
+## License
+MIT for the dataset files and `dataset_vtol.py` in this repository. See [LICENSE](LICENSE). The LTSF-Linear and PatchTST code keep their own licenses.
